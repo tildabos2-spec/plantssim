@@ -1,0 +1,669 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Plant Simulator Web</title>
+    <style>
+        :root {
+            --primary: #4CAF50;
+            --primary-dark: #388E3C;
+            --secondary: #FF69B4;
+            --background: #f0f8ff;
+            --card-bg: white;
+            --text: #333;
+        }
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: var(--background);
+            margin: 0;
+            padding: 10px;
+            color: var(--text);
+        }
+        .header {
+            display: flex;
+            justify-content: space-between;
+            background: #e6f7ff;
+            padding: 10px;
+            border-radius: 10px;
+            margin-bottom: 15px;
+            font-size: 14px;
+            flex-wrap: wrap;
+            gap: 5px;
+        }
+        .tabs {
+            display: flex;
+            gap: 5px;
+            margin-bottom: 15px;
+            overflow-x: auto;
+            padding-bottom: 5px;
+        }
+        .tab {
+            padding: 8px 16px;
+            background: #ddd;
+            border: none;
+            border-radius: 20px;
+            cursor: pointer;
+            white-space: nowrap;
+            font-weight: bold;
+        }
+        .tab.active {
+            background: var(--primary);
+            color: white;
+        }
+        .content {
+            display: none;
+        }
+        .content.active {
+            display: block;
+        }
+        .section-title {
+            font-size: 18px;
+            margin: 15px 0 10px 0;
+            color: var(--primary-dark);
+            border-bottom: 2px solid var(--primary);
+            padding-bottom: 5px;
+        }
+        /* Сад */
+        .garden {
+            display: flex;
+            gap: 10px;
+            margin: 10px 0;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+        .plant {
+            font-size: 40px;
+            width: 60px;
+            height: 60px;
+            text-align: center;
+            line-height: 60px;
+            background: var(--card-bg);
+            border: 2px solid #ccc;
+            border-radius: 12px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+        }
+        .actions {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+            justify-content: center;
+            margin: 15px 0;
+        }
+        button {
+            padding: 10px 15px;
+            background: var(--primary);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: bold;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.2);
+        }
+        button:hover {
+            background: var(--primary-dark);
+        }
+        .status {
+            margin-top: 15px;
+            padding: 12px;
+            background: #fffde7;
+            border-radius: 10px;
+            text-align: center;
+            font-weight: bold;
+            display: none;
+        }
+        .status.show {
+            display: block;
+        }
+        
+        /* Магазин */
+        .shop-category {
+            margin-bottom: 25px;
+        }
+        .shop-items {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+        }
+        .shop-item {
+            background: var(--card-bg);
+            padding: 12px;
+            border-radius: 12px;
+            border: 1px solid #ddd;
+            width: 130px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+        }
+        .shop-item h4 {
+            margin: 0 0 8px 0;
+            font-size: 14px;
+            height: 36px;
+        }
+        .shop-item .cost {
+            color: #e53935;
+            font-weight: bold;
+            font-size: 16px;
+        }
+        .buy-btn {
+            width: 100%;
+            margin-top: 8px;
+            padding: 6px;
+            background: #1976d2;
+        }
+        
+        /* Банк */
+        .bank-form {
+            display: flex;
+            gap: 10px;
+            margin: 15px 0;
+            flex-wrap: wrap;
+        }
+        .bank-form input {
+            padding: 8px;
+            border: 1px solid #ccc;
+            border-radius: 5px;
+            width: 100px;
+        }
+        
+        /* Достижения */
+        .achievements-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+            gap: 15px;
+            margin-top: 10px;
+        }
+        .achievement {
+            background: var(--card-bg);
+            padding: 12px;
+            border-radius: 10px;
+            border-left: 4px solid #ccc;
+        }
+        .achievement.achieved {
+            border-left-color: var(--primary);
+            background: #f0fff0;
+        }
+        .achievement h4 {
+            margin: 0 0 5px 0;
+            font-size: 14px;
+        }
+        .achievement .status {
+            font-size: 18px;
+            display: inline-block;
+            width: 20px;
+        }
+        
+        /* Инвентарь */
+        .inventory-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+            gap: 12px;
+            margin-top: 10px;
+        }
+        .inventory-item {
+            background: var(--card-bg);
+            padding: 10px;
+            border-radius: 8px;
+            text-align: center;
+            border: 1px solid #eee;
+        }
+        
+        /* Коды */
+        .code-input {
+            padding: 10px;
+            width: 100%;
+            margin: 10px 0;
+            border: 1px solid #ccc;
+            border-radius: 8px;
+            font-size: 16px;
+        }
+        .lore-text {
+            background: var(--card-bg);
+            padding: 15px;
+            border-radius: 10px;
+            max-height: 400px;
+            overflow-y: auto;
+            white-space: pre-wrap;
+            font-family: monospace;
+        }
+    </style>
+</head>
+<body>
+    <h1 style="text-align:center; margin:10px 0; color: var(--primary-dark);">🌱 Plant Simulator Web</h1>
+    
+    <div class="header">
+        <div>💰 <span id="coins">0</span></div>
+        <div>💎 <span id="diamonds">0</span></div>
+        <div>⚡ <span id="energy">0</span>/<span id="max_energy">0</span></div>
+        <div>Ур: <span id="level">1</span> | <span id="rank">Новичок</span></div>
+        <div>День: <span id="day">0</span></div>
+    </div>
+
+    <div class="tabs">
+        <button class="tab active" onclick="showTab('garden')">Сад</button>
+        <button class="tab" onclick="showTab('shop')">🛒 Магазин</button>
+        <button class="tab" onclick="showTab('inventory')">🎒 Инвентарь</button>
+        <button class="tab" onclick="showTab('bank')">🏦 Банк</button>
+        <button class="tab" onclick="showTab('achievements')">🏆 Достижения</button>
+        <button class="tab" onclick="showTab('codes')">🔑 Коды</button>
+        <button class="tab" onclick="showTab('lore')">📖 Справочник</button>
+    </div>
+
+    <!-- Сад -->
+    <div id="garden" class="content active">
+        <div class="garden" id="plants-container"></div>
+        <div class="actions">
+            <button onclick="doAction('water')">💧 Полить</button>
+            <button onclick="doAction('light')">☀️ Свет</button>
+            <button onclick="doAction('cure')">💊 Лечить</button>
+            <button onclick="doAction('next_day')">⏭ День</button>
+            <button onclick="openBreeding()">🌸 Разведение</button>
+        </div>
+    </div>
+
+    <!-- Магазин -->
+    <div id="shop" class="content">
+        <div class="shop-category">
+            <div class="section-title">Семена</div>
+            <div class="shop-items" id="seeds-list"></div>
+        </div>
+        <div class="shop-category">
+            <div class="section-title">Предметы</div>
+            <div class="shop-items" id="items-list"></div>
+        </div>
+        <div class="shop-category">
+            <div class="section-title">Декор</div>
+            <div class="shop-items" id="decor-list"></div>
+        </div>
+        <div class="shop-category">
+            <div class="section-title">Навыки</div>
+            <div class="shop-items" id="skills-list"></div>
+        </div>
+    </div>
+
+    <!-- Инвентарь -->
+    <div id="inventory" class="content">
+        <div class="section-title">Ваши предметы</div>
+        <div class="inventory-grid" id="inventory-grid"></div>
+    </div>
+
+    <!-- Банк -->
+    <div id="bank" class="content">
+        <div class="section-title">🏦 Банк</div>
+        <p>На счету: <span id="bank-balance">0</span>💰</p>
+        <p>Процент: 5% в день</p>
+        
+        <div class="bank-form">
+            <input type="number" id="deposit-amount" placeholder="Сумма" min="1">
+            <button onclick="bankAction('deposit')">Вложить</button>
+        </div>
+        <div class="bank-form">
+            <input type="number" id="withdraw-amount" placeholder="Сумма" min="1">
+            <button onclick="bankAction('withdraw')">Снять</button>
+        </div>
+    </div>
+
+    <!-- Достижения -->
+    <div id="achievements" class="content">
+        <div class="section-title">🏆 Достижения</div>
+        <div class="achievements-grid" id="achievements-grid"></div>
+    </div>
+
+    <!-- Коды -->
+    <div id="codes" class="content">
+        <div class="section-title">🔑 Секретные коды</div>
+        <input type="text" id="code-input" class="code-input" placeholder="Введите код (например: dream<3)">
+        <button onclick="activateCode()">Активировать</button>
+        <p style="margin-top: 10px; font-size: 14px;">
+            Доступные коды: <code>dream&lt;3</code>, <code>acer2026</code>
+        </p>
+    </div>
+
+    <!-- Справочник -->
+    <div id="lore" class="content">
+        <div class="section-title">📖 Справочник растений</div>
+        <div class="lore-text" id="lore-text">
+Загрузка...
+        </div>
+    </div>
+
+    <div class="status" id="status"></div>
+
+    <!-- Диалог разведения -->
+    <div id="breeding-dialog" style="display:none; position:fixed; top:20%; left:50%; transform:translateX(-50%); background:white; padding:20px; border-radius:10px; box-shadow:0 4px 20px rgba(0,0,0,0.3); z-index:1000;">
+        <h3>🌸 Разведение растений</h3>
+        <p>Выберите два растения для скрещивания:</p>
+        <div id="breeding-plants" style="margin:10px 0;"></div>
+        <button onclick="closeBreeding()" style="background:#f44336;">Закрыть</button>
+    </div>
+
+    <script>
+        let currentTab = 'garden';
+        let selectedPlants = [];
+
+        function showTab(tabName) {
+            document.getElementById(currentTab).classList.remove('active');
+            document.querySelector(`.tab[onclick="showTab('${currentTab}')"]`).classList.remove('active');
+            
+            document.getElementById(tabName).classList.add('active');
+            document.querySelector(`.tab[onclick="showTab('${tabName}')"]`).classList.add('active');
+            currentTab = tabName;
+
+            if (tabName === 'shop') {
+                loadShop();
+            } else if (tabName === 'lore') {
+                loadLore();
+            }
+        }
+
+        async function updateGame() {
+            try {
+                const response = await fetch('/api/game_state');
+                const data = await response.json();
+                
+                // Обновляем хедер
+                document.getElementById('coins').textContent = data.coins;
+                document.getElementById('diamonds').textContent = data.diamonds;
+                document.getElementById('energy').textContent = data.energy;
+                document.getElementById('max_energy').textContent = data.max_energy;
+                document.getElementById('day').textContent = data.day;
+                document.getElementById('level').textContent = data.level;
+                document.getElementById('rank').textContent = data.rank;
+                document.getElementById('bank-balance').textContent = data.bank_balance;
+                
+                // Растения
+                const plantsContainer = document.getElementById('plants-container');
+                plantsContainer.innerHTML = '';
+                data.plants.forEach((plant, idx) => {
+                    const div = document.createElement('div');
+                    div.className = 'plant';
+                    div.textContent = plant.emoji;
+                    div.title = `${plant.name}\nЗдоровье: ${plant.health}`;
+                    plantsContainer.appendChild(div);
+                });
+                
+                // Инвентарь
+                const invGrid = document.getElementById('inventory-grid');
+                invGrid.innerHTML = '';
+                for (const [item, count] of Object.entries(data.inventory)) {
+                    const div = document.createElement('div');
+                    div.className = 'inventory-item';
+                    div.innerHTML = `<strong>${item}</strong><br>${count} шт`;
+                    div.onclick = () => useItem(item);
+                    invGrid.appendChild(div);
+                }
+                
+                // Достижения
+                const achGrid = document.getElementById('achievements-grid');
+                achGrid.innerHTML = '';
+                data.achievements.forEach(ach => {
+                    const div = document.createElement('div');
+                    div.className = `achievement ${ach.achieved ? 'achieved' : ''}`;
+                    div.innerHTML = `
+                        <span class="status">${ach.achieved ? '✅' : '❌'}</span>
+                        <h4>${ach.name}</h4>
+                        <p>${ach.desc}</p>
+                    `;
+                    achGrid.appendChild(div);
+                });
+                
+            } catch (error) {
+                console.error('Ошибка обновления:', error);
+            }
+        }
+
+        async function loadShop() {
+            try {
+                const response = await fetch('/api/shop');
+                const shopData = await response.json();
+                
+                ['seeds', 'items', 'decor', 'skills'].forEach(category => {
+                    const container = document.getElementById(`${category}-list`);
+                    if (!container) return;
+                    container.innerHTML = '';
+                    shopData[category].forEach(item => {
+                        const div = document.createElement('div');
+                        div.className = 'shop-item';
+                        let buyBtn = '';
+                        if (category === 'skills') {
+                            buyBtn = `<button class="buy-btn" onclick="buySkill('${item.key}')">Улучшить</button>`;
+                        } else {
+                            buyBtn = `<button class="buy-btn" onclick="buyItem('${item.name}', '${category}')">Купить</button>`;
+                        }
+                        div.innerHTML = `
+                            <h4>${item.name}</h4>
+                            <div class="cost">${item.cost}${category === 'skills' ? '💎' : '💰'}</div>
+                            ${buyBtn}
+                        `;
+                        container.appendChild(div);
+                    });
+                });
+            } catch (error) {
+                console.error('Ошибка загрузки магазина:', error);
+            }
+        }
+
+        async function loadLore() {
+            document.getElementById('lore-text').textContent = 
+`# Справочник растений
+
+## Кактус
+Выносливое растение пустыни. Требует мало воды, но много солнца.
+
+## Орхидея
+Цветок королевской красоты. Любит влагу и рассеянный свет.
+
+## Бамбук
+Символ долголетия и силы. Растёт быстро даже в тени.
+
+## Роза
+Королева цветов. Требует много заботы, но дарит непревзойдённую красоту.
+
+## Лотос
+Священный цветок Востока. Распускается только в чистой воде.
+
+## Драконий цветок
+Мифическое растение, цветущее раз в 100 лет.`;
+        }
+
+        async function doAction(action) {
+            try {
+                await fetch('/api/action', {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify({action: action})
+                });
+                updateGame();
+                showStatus('Действие выполнено!');
+            } catch (error) {
+                console.error('Ошибка действия:', error);
+                showStatus('Ошибка!');
+            }
+        }
+
+        async function buyItem(itemName, category) {
+            let itemType = 'decor';
+            if (category === 'seeds') itemType = 'seed';
+            if (category === 'items') itemType = 'consumable';
+            
+            try {
+                const response = await fetch('/api/buy', {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify({item_name: itemName, item_type: itemType})
+                });
+                const result = await response.json();
+                if (result.success) {
+                    updateGame();
+                    showStatus(result.message);
+                } else {
+                    showStatus(result.message);
+                }
+            } catch (error) {
+                console.error('Ошибка покупки:', error);
+                showStatus('Ошибка покупки!');
+            }
+        }
+
+        async function buySkill(skillKey) {
+            try {
+                const response = await fetch('/api/buy', {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify({item_name: 'Навык', item_type: 'skill', skill_key: skillKey})
+                });
+                const result = await response.json();
+                if (result.success) {
+                    updateGame();
+                    showStatus('Навык улучшен!');
+                } else {
+                    showStatus(result.message);
+                }
+            } catch (error) {
+                console.error('Ошибка улучшения навыка:', error);
+                showStatus('Ошибка!');
+            }
+        }
+
+        async function useItem(itemName) {
+            try {
+                await fetch('/api/use_item', {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify({item_name: itemName})
+                });
+                updateGame();
+                showStatus(`Использовано: ${itemName}`);
+            } catch (error) {
+                console.error('Ошибка использования:', error);
+                showStatus('Ошибка!');
+            }
+        }
+
+        async function bankAction(action) {
+            const amountInput = action === 'deposit' ? 'deposit-amount' : 'withdraw-amount';
+            const amount = parseInt(document.getElementById(amountInput).value);
+            if (!amount || amount <= 0) {
+                showStatus('Введите сумму > 0');
+                return;
+            }
+            
+            try {
+                await fetch('/api/bank', {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify({action: action, amount: amount})
+                });
+                document.getElementById(amountInput).value = '';
+                updateGame();
+                showStatus(`${action === 'deposit' ? 'Вложено' : 'Снято'}: ${amount}💰`);
+            } catch (error) {
+                console.error('Ошибка операции:', error);
+                showStatus('Ошибка!');
+            }
+        }
+
+        async function activateCode() {
+            const code = document.getElementById('code-input').value;
+            if (!code) return;
+            
+            try {
+                const response = await fetch('/api/code', {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify({code: code})
+                });
+                const result = await response.json();
+                document.getElementById('code-input').value = '';
+                showStatus(result.message);
+                if (result.success) {
+                    updateGame();
+                }
+            } catch (error) {
+                console.error('Ошибка кода:', error);
+                showStatus('Ошибка!');
+            }
+        }
+
+        function openBreeding() {
+            const dialog = document.getElementById('breeding-dialog');
+            const plantsDiv = document.getElementById('breeding-plants');
+            plantsDiv.innerHTML = '';
+            selectedPlants = [];
+            
+            // Загружаем текущие растения
+            fetch('/api/game_state')
+                .then(response => response.json())
+                .then(data => {
+                    data.plants.forEach((plant, idx) => {
+                        if (plant.alive) {
+                            const btn = document.createElement('button');
+                            btn.textContent = `${plant.emoji} ${plant.name}`;
+                            btn.style.margin = '5px';
+                            btn.style.background = '#e0e0e0';
+                            btn.onclick = () => selectPlantForBreeding(idx, btn);
+                            plantsDiv.appendChild(btn);
+                        }
+                    });
+                    dialog.style.display = 'block';
+                });
+        }
+
+        function selectPlantForBreeding(idx, button) {
+            if (selectedPlants.includes(idx)) {
+                // Убираем выбор
+                selectedPlants = selectedPlants.filter(i => i !== idx);
+                button.style.background = '#e0e0e0';
+            } else if (selectedPlants.length < 2) {
+                // Добавляем выбор
+                selectedPlants.push(idx);
+                button.style.background = '#4CAF50';
+            }
+            
+            if (selectedPlants.length === 2) {
+                // Автоматически скрещиваем
+                doBreeding();
+            }
+        }
+
+        async function doBreeding() {
+            if (selectedPlants.length !== 2) return;
+            
+            try {
+                await fetch('/api/action', {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify({
+                        action: 'breed',
+                        idx1: selectedPlants[0],
+                        idx2: selectedPlants[1]
+                    })
+                });
+                closeBreeding();
+                updateGame();
+                showStatus('Гибрид создан!');
+            } catch (error) {
+                console.error('Ошибка разведения:', error);
+                showStatus('Не удалось создать гибрид!');
+                closeBreeding();
+            }
+        }
+
+        function closeBreeding() {
+            document.getElementById('breeding-dialog').style.display = 'none';
+        }
+
+        function showStatus(message) {
+            const status = document.getElementById('status');
+            status.textContent = message;
+            status.classList.add('show');
+            setTimeout(() => {
+                status.classList.remove('show');
+            }, 3000);
+        }
+
+        // Автообновление каждые 2 секунды
+        setInterval(updateGame, 2000);
+        updateGame();
+    </script>
+</body>
+</html>
